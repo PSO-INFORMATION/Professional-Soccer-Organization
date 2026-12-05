@@ -475,7 +475,7 @@ addEventListener('hashchange',render);render();
 (async()=>{
  const SB_URL='https://arotandbuvdxswpzqmlp.supabase.co';  // Project Settings > API > Project URL
  const SB_KEY='sb_publishable_pUOfjl5o2cCP2taDTeT9bg_rj8nQQ5L';                      // Project Settings > API > anon public (NUNCA a service_role)
- const OWNER_UID='UUID_DO_DONO';                   // Authentication > Users > seu UUID (depois do 1º login com Discord)
+ const OWNER_UID='eb310f35-791d-4e40-9f7f-60e226039e2a';                   // Authentication > Users > seu UUID (depois do 1º login com Discord)
 
  if(!window.supabase||SB_URL.includes('SEU-PROJETO')){render();return}
  const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce'}});
