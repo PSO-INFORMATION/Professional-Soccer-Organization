@@ -421,6 +421,15 @@ function save(){localSave();pushDb()}
 S=load();S.hist=S.hist||{};S.base=S.base||{};S.sc=S.sc||[];S.rost=S.rost||{};S.news=S.news||[];S.topclubs=S.topclubs||[];var TSX=null;S.season=S.season||S.seasons[0];const inSeason=m=>(m.ss||S.seasons[0])===S.season;const CV={X:6,S:5,A:4,B:3,C:2,D:1};const CLSO=['X','S','A','B','C','D'].map(c=>`<option>${c}</option>`).join('');function norm(){const tt=new Set(S.teams.filter(t=>t.lg==='Liga Teste').map(t=>t.id));S.players=S.players.filter(p=>p.bio!=='Perfil de teste.');S.teams=S.teams.filter(t=>!tt.has(t.id));S.matches=S.matches.filter(m=>!tt.has(m.h)&&!tt.has(m.a));S.sc=S.sc.filter(c=>c.name!=='Liga Teste');S.players.forEach(p=>{p.cls=CV[p.cls]?p.cls:'C';p.rating=CV[p.cls]*20})}norm();
 const T=id=>S.teams.find(t=>t.id==id)||{name:id?'Unknown team':'Free agent',tag:id?'?':'–',c1:'#555',c2:'#333',id:0};
 const P=id=>S.players.find(p=>p.id==id);
+const wrc=(wr,tot)=>!tot?'':wr>=90?'#008BC7':wr>=60?'#16A34A':wr>=40?'#F59E0B':'#f87171';
+const careerTable=p=>{const L=S.seasons,H=S.base||{};
+ const val=(ss,k)=>{const i=L.indexOf(ss),nx=L[i+1],b=H[ss],bp=b?b[p.id]:null;const st=!b||!bp?0:(k in bp?bp[k]:null);let en;if(ss===S.season||!nx||!H[nx])en=p[k]||0;else{const ep=H[nx][p.id];en=!ep?0:(k in ep?ep[k]:null)}return st===null||en===null?null:Math.max(0,en-st)};
+ const rows=[];[...L].reverse().forEach(ss=>{const inR=t=>roster(t,ss).some(x=>x.p.id==p.id);const clubs=S.teams.filter(t=>t.kind!=='nation'&&inR(t)),nats=S.teams.filter(t=>t.kind==='nation'&&(inR(t)||(ss===S.season&&p.nation==t.id)));if(!clubs.length&&!nats.length)return;(clubs.length?clubs:[null]).forEach((c,i)=>rows.push({ss,c,nats,first:i===0}))});
+ if(!rows.length)return'';
+ const tc=t=>t?`<a href="#team-${t.id}" style="display:inline-flex;align-items:center;gap:8px">${crest(t,24)}<b>${esc(t.name)}</b></a>`:'<span class="st">—</span>';
+ const cell=(r,k)=>{if(!r.first)return'<span class="st">–</span>';const v=val(r.ss,k);return v===null?'<span class="st" title="Not tracked for this season">–</span>':v};
+ const multi=rows.some(r=>!r.first);
+ return`<div class="wrap"><table><thead><tr><th>Season</th><th>Club</th><th>National team</th><th>Goals</th><th>Assists</th><th>Clean sheets</th><th>MOTM</th><th>Mentions</th></tr></thead><tbody>${rows.map(r=>`<tr class="row"><td>${esc(r.ss)}${r.ss===S.season?' <span class="tag ok">current</span>':''}</td><td>${tc(r.c)}</td><td>${r.nats.length?r.nats.map(tc).join('<br>'):'<span class="st">—</span>'}</td><td>${cell(r,'g')}</td><td>${cell(r,'a')}</td><td>${cell(r,'cs')}</td><td>${cell(r,'motm')}</td><td>${cell(r,'mentions')}</td></tr>`).join('')}</tbody></table></div>${multi?'<p class="st" style="margin:8px 0 0">When a player had more than one club in a season, the season numbers show on the first row.</p>':''}`};
 const trp=p=>Array.isArray(p.trophies)?p.trophies.filter(x=>/^(https:\/\/|data:image\/)/.test(x.img||'')):[];
 const tchip=(t,x)=>`<span class="tag" style="display:inline-flex;gap:6px;align-items:center">${crest(t,18)}${esc(t.name)}${x||''}</span>`;
 const scT=c=>(c.teams||[]).map(id=>S.teams.find(t=>t.id==id)).filter(Boolean);
@@ -448,7 +457,7 @@ const pts=(id)=>{const t=S.matches.filter(m=>m.comp==1&&m.st==='FT'&&inSeason(m)
  return Object.values(o).sort((x,y)=>y.p-x.p||(y.gp-y.gc)-(x.gp-x.gc)||y.gp-x.gp)};
 const topPl=()=>[...S.players].sort((a,b)=>b.rating-a.rating||(b.g+b.a)-(a.g+a.a));
 var HSS=null,FIN=false,SCS=null;
-const SK=['g','a','m','cs','motm'];
+const SK=['g','a','m','cs','motm','mentions'];
 const DST=[['g','Goals'],['a','Assists'],['m','Matches'],['cs','Clean sheets'],['motm','Man of the match (MOTM)']];
 const snapTot=()=>Object.fromEntries(S.players.map(p=>[p.id,Object.fromEntries(SK.map(k=>[k,p[k]||0]))]));
 const stDelta=(p,ss)=>{const b=((S.base||{})[ss]||{})[p.id]||{},o={};SK.forEach(k=>o[k]=Math.max(0,(p[k]||0)-(b[k]||0)));return o};
@@ -565,7 +574,7 @@ player(id){const p=P(id);if(!p)return V.nf();const t=T(p.team);const N=p.nation?
  const w=p.w||0,d=p.d||0,l=p.l||0,mt=p.m||0,tot=w+d+l,wr=tot?Math.round(w/tot*100):0;
  const ms=S.matches.filter(m=>m.st==='FT'&&(m.h==p.team||m.a==p.team));const li=x=>(x||'').split(';').map(y=>y.trim()).filter(Boolean);
  const rl=/^\d+$/.test(p.rid||'')?`<a class="tag" href="https://www.roblox.com/users/${p.rid}/profile" target="_blank" rel="noopener">Roblox profile ↗</a>`:'';
- const tl=(lb,v,c)=>`<div class="ps ${c||''}"><span>${lb}</span><b>${v}</b></div>`;
+ const tl=(lb,v,c,col)=>`<div class="ps ${c||''}"><span>${lb}</span><b${col?` style="color:${col}"`:''}>${v}</b></div>`;
  const rw=(lb,v)=>`<div class="sl"><span>${lb}</span><b>${v}</b></div>`;
  const gp=(ti,rows)=>`<section class="sgp2"><h4>${ti}</h4>${rows.join('')}</section>`;
  const aw2=p=>Array.isArray(p.awards)?p.awards:[];
@@ -575,17 +584,17 @@ player(id){const p=P(id);if(!p)return V.nf();const t=T(p.team);const N=p.nation?
  const photo=pic(p)?`<img src="${esc(pic(p))}" alt="" data-l="${esc(p.nick[0])}" data-c="pb-i" referrerpolicy="no-referrer" onerror="avf(this)">`:`<span class="pb-i">${esc(p.nick[0])}</span>`;
  return`<div class="st" style="margin-bottom:10px"><a href="#players">Players</a> › ${esc(p.nick)}</div>
  <section class="pb" data-k="${p.cls}"><div class="pb-t"><div class="pb-n"><h1>${esc(p.nick)}</h1><span class="kb lg" data-k="${p.cls}" title="Class">${p.cls}</span><span class="rec"><i style="color:#34d399">${w}</i><u>-</u><i>${d}</i><u>-</u><i style="color:#f87171">${l}</i></span></div>
- <div class="pb-k">${t.id?`<a href="#team-${t.id}" class="chip">${crest(t,22)}<b>${esc(t.name)}</b></a>`:'<span>Free agent</span>'}${N.id?`<a href="#team-${N.id}" class="chip" title="National team">${crest(N,22)}<b>${esc(N.name)}</b></a>`:''}<span>${p.pos}</span><span>${wr}% win rate</span>${rl}</div>
+ <div class="pb-k">${t.id?`<a href="#team-${t.id}" class="chip">${crest(t,22)}<b>${esc(t.name)}</b></a>`:'<span>Free agent</span>'}${N.id?`<a href="#team-${N.id}" class="chip" title="National team">${crest(N,22)}<b>${esc(N.name)}</b></a>`:''}<span>${p.pos}</span><span${wrc(wr,tot)?` style="color:${wrc(wr,tot)};font-weight:600"`:''}>${wr}% win rate</span>${rl}</div>
  <div class="pb-f">${hb(trp(p))}${isAdmin()?`<button class="btn g sm" data-act="gohn" data-k="ti">+ Title</button><button class="btn g sm" data-act="gohn" data-k="aw">+ Award</button>`:''}</div></div>
  <div class="pb-p">${photo}${isAdmin()?`<label class="phu">Upload photo<input id="pph2" type="file" accept="image/*" data-id="${p.id}" hidden></label>`:''}</div></section>
  <div class="tabs" style="margin-top:14px">${[['ov','Stats'],['mt','Matches'],['cr','Career']].map((x,i)=>`<button class="${i?'':'on'}" data-act="tab" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>
  <div class="pnl" id="t-ov"><div class="psx">
  <div class="ps-top">${tl('Goals',p.g||0,'gl')}${tl('Assists',p.a||0,'as')}${tl('Matches',mt)}</div>
- <div class="ps-grid">${tl('Clean sheets',p.cs||0)}${tl('Goals conceded',p.ga||0)}${tl('Man of the match',p.motm||0)}${tl('Mentions',p.mentions||0)}${tl('Team of the week',p.bxi||0)}${tl('Seasons',p.sp||0)}${tl('Win rate',wr+'%')}${tl('Goals / game',mt?((p.g||0)/mt).toFixed(2):'0.00')}${tl('Assists / game',mt?((p.a||0)/mt).toFixed(2):'0.00')}
+ <div class="ps-grid">${tl('Clean sheets',p.cs||0)}${tl('Man of the match',p.motm||0)}${tl('Mentions',p.mentions||0)}${tl('Team of the week',p.bxi||0)}${tl('Seasons',p.sp||0)}${tl('Win rate',wr+'%','',wrc(wr,tot))}${tl('Goals / game',mt?((p.g||0)/mt).toFixed(2):'0.00')}${tl('Assists / game',mt?((p.a||0)/mt).toFixed(2):'0.00')}
  <div class="ps ps-aw"><span>Awards</span><div class="aws">${awp}</div></div></div>
  </div></div>
  <div class="pnl" id="t-mt" hidden><div class="card">${ms.map(mrow).join('')||'<div class="empty">No matches for this team yet.</div>'}</div></div>
- <div class="pnl" id="t-cr" hidden><div class="card"><h3>Career</h3>${hl('Awards',aw2(p))}${t.id?`<p><b>${esc(t.name)}</b> <span class="st">(current)</span></p>`:''}${li(p.hist).map(x=>`<p class="st">${esc(x)}</p>`).join('')}${li(p.hon).map(x=>`<p>${esc(x)}</p>`).join('')}${p.bio?`<p class="st" style="margin-top:10px">${esc(p.bio)}</p>`:''}${!t.id&&!li(p.hist).length&&!li(p.hon).length&&!aw2(p).length&&!p.bio?'<div class="empty">Nothing recorded yet.</div>':''}</div></div>
+ <div class="pnl" id="t-cr" hidden><div class="card"><h3>Career</h3>${hl('Awards',aw2(p))}${careerTable(p)||(t.id?`<p><b>${esc(t.name)}</b> <span class="st">(current)</span></p>`:'')}${li(p.hist).map(x=>`<p class="st">${esc(x)}</p>`).join('')}${li(p.hon).map(x=>`<p>${esc(x)}</p>`).join('')}${p.bio?`<p class="st" style="margin-top:10px">${esc(p.bio)}</p>`:''}${!t.id&&!careerTable(p)&&!li(p.hist).length&&!li(p.hon).length&&!aw2(p).length&&!p.bio?'<div class="empty">Nothing recorded yet.</div>':''}</div></div>
  ${isAdmin()?pHon(p)+pAdm(p):''}`},
 playerOld(id){const p=P(id);if(!p)return V.nf();const t=T(p.team);
  return`<div style="display:flex;gap:18px;align-items:center"><span class="av" style="width:84px;height:84px;font-size:36px">${esc(p.nick[0])}</span><div><h1>${esc(p.nick)}</h1><p class="st"><a href="#team-${t.id}">${esc(t.name)}</a> · ${p.pos} ${p.avail?'<span class="tag ok">Available</span>':''}</p></div></div>
@@ -612,7 +621,7 @@ career(){const m=me();if(!m)return`<h1>My career</h1><div class="card empty">Sig
  return`<h1>My career</h1><p class="st">${esc(p.nick)} · ${p.team?esc(T(p.team).name):'No club'}</p>
  <h2 style="margin-top:14px;font-size:20px">Totais</h2><div class="stat"><div><b>${p.cls}</b><span>Class</span></div><div><b>${p.g||0}</b><span>Goals</span></div><div><b>${p.a||0}</b><span>Assists</span></div><div><b>${p.m||0}</b><span>Matches</span></div></div>
  <h2 style="margin-top:14px;font-size:20px">${esc(S.season)}</h2><div class="stat"><div><b>${sd.g}</b><span>Goals</span></div><div><b>${sd.a}</b><span>Assists</span></div><div><b>${sd.m}</b><span>Matches</span></div></div>
- <a class="btn g" href="#player-${p.id}">View my player profile</a>`},
+ ${careerTable(p)?`<h2 style="margin-top:14px;font-size:20px">Career by season</h2><div class="card">${careerTable(p)}</div>`:''}<a class="btn g" style="margin-top:14px" href="#player-${p.id}">View my player profile</a>`},
 locker(){const m=me();if(!UID&&!m)return`<h1>My account</h1><div class="card empty">Sign in to access your personal area. <a class="btn" href="#login">Sign in</a></div>`;
  const pl=m&&m.pl?P(m.pl):null,nm=(BX&&BX.name)||DNAME||(m&&m.u)||'',img=(BX&&BX.rid)?(BX.hs||HS(BX.rid)):DAV;
  const st=!BX||BX.state==='loading'?'<span class="tag">Checking Bloxlink...</span>':BX.state==='ok'?'<span class="tag ok">Verified with Bloxlink</span>':BX.state==='unv'?'<span class="tag" style="color:var(--rd);border-color:var(--rd)">Not verified</span>':'<span class="tag">Could not check Bloxlink</span>';
@@ -659,9 +668,17 @@ function paintProf(){const pr=$('#prof'),d=$('#dsc');if(!pr)return;
  const img=(BX&&BX.rid)?(BX.hs||HS(BX.rid)):(pl&&pic(pl))||DAV||'';
  pr.innerHTML=(img?`<img class="hd" src="${esc(img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:'')+`<span>${esc(nm)}</span>`;
  pr.href=pl?'#player-'+pl.id:'#locker'}
+const slug=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9_]+/g,'-').replace(/^-+|-+$/g,'');
+function urlArg(v,arg){if(arg==null||/^\d+$/.test(arg))return arg;
+ if(v==='player'){const l=S.players.filter(p=>slug(p.nick)===arg);return l.length===1?String(l[0].id):arg}
+ if(v==='team'){let best=null;S.teams.forEach(t=>{const k=slug(t.name);if(!k)return;if(arg===k){if(!best||best.len<k.length+1e3)best={id:t.id,len:k.length+1e3}}else if(arg.startsWith(k+'-')){const ss=S.seasons.find(x=>slug(x)===arg.slice(k.length+1));if(ss&&(!best||best.len<k.length))best={id:t.id,len:k.length,ss}}});if(best){if(best.ss)TSX=best.ss;return String(best.id)}}
+ return arg}
+function prettyUrl(v,arg){let h='';if(v==='player'){const p=P(arg),k=p&&slug(p.nick);if(k&&S.players.filter(x=>slug(x.nick)===k).length===1)h='#player-'+k}
+ else if(v==='team'){const t=S.teams.find(x=>x.id==arg),k=t&&slug(t.name),sk=slug(tsx());if(k&&sk){const key=k+'-'+sk;if(S.teams.filter(x=>slug(x.name)===k).length===1)h='#team-'+key}}
+ if(h&&h!==location.hash)try{history.replaceState(null,'',location.pathname+location.search+h)}catch(e){}}
 function render(){
- const h=location.hash.slice(1)||'home';const i=h.indexOf('-');const v=i<0?h:h.slice(0,i),arg=i<0?null:h.slice(i+1);
- const f=V[v]||V.nf;$('#app').innerHTML=f(arg);window.scrollTo(0,0);
+ const h=location.hash.slice(1)||'home';const i=h.indexOf('-');const v=i<0?h:h.slice(0,i);let arg=i<0?null:h.slice(i+1);arg=urlArg(v,arg);
+ const f=V[v]||V.nf;$('#app').innerHTML=f(arg);prettyUrl(v,arg);window.scrollTo(0,0);
  const base=({match:'matches',team:'teams',player:'players',records:'players',ranking:'players',alltime:'players',leaders:'players',topclubs:'teams',bestxi:'teams',builder:'teams',clubh2h:'teams'})[v]||v;
  $('#links').innerHTML=NAV.map(n=>MENU[n[0]]?`<button class="dt ${n[0]===base?'on':''}" data-dd="${n[0]}">${n[1]}</button>`:`<a href="#${n[0]}" class="${n[0]===base?'on':''}">${n[1]}</a>`).join('');
  $('#admbtn').style.display=OWNER?'':'none';posGate();const m=me();if(m&&!m.pl){const pl=S.players.find(x=>(x.nick.toLowerCase()===m.u.toLowerCase()||(BX&&BX.rid&&String(x.rid||'')===BX.rid))&&!S.users.some(o=>o!==m&&o.pl===x.id));if(pl){m.pl=pl.id;m.pend=false;localSave()}}paintProf();
