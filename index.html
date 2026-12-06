@@ -371,6 +371,13 @@ body{background:radial-gradient(rgba(255,255,255,.022) 1px,transparent 1.5px) 0 
 .pbtn:hover{border-color:var(--mu)}.pbtn.on{border-color:#5865f2;background:rgba(88,101,242,.2)}
 .pbtn:disabled{opacity:.5;cursor:not-allowed}
 .toast{z-index:70}
+.tick-in{align-items:center}
+.tk{display:flex;align-items:center;gap:12px;flex:none;padding:7px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--ln);font-size:13px;font-weight:600;letter-spacing:.02em;transition:border-color .15s,background .15s}
+.tk:hover{border-color:#5865f2;background:rgba(88,101,242,.1)}
+.tk-t{display:flex;align-items:center;gap:7px}
+.tk-c{display:flex;flex-direction:column;align-items:center;min-width:58px;line-height:1.2}
+.tk-c b{font:800 16px 'Inter',sans-serif;font-variant-numeric:tabular-nums}.tk-c .st{font-size:10px}
+.tk.live{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.07)}
 .tag.champ{display:inline-flex;align-items:center;gap:5px;color:#f5b301;border-color:rgba(245,179,1,.6);background:rgba(245,179,1,.1);font-weight:600;white-space:nowrap}.tag.champ img{object-fit:contain}
 /* perfil: sobe team/posicao/link, nome e titulos ficam no lugar */
 .pb-t{justify-content:flex-start;gap:4px}.pb-f{margin-top:auto}
@@ -685,7 +692,7 @@ function render(){
  const base=({match:'matches',team:'teams',player:'players',records:'players',ranking:'players',alltime:'players',leaders:'players',topclubs:'teams',bestxi:'teams',builder:'teams',clubh2h:'teams'})[v]||v;
  $('#links').innerHTML=NAV.map(n=>MENU[n[0]]?`<button class="dt ${n[0]===base?'on':''}" data-dd="${n[0]}">${n[1]}</button>`:`<a href="#${n[0]}" class="${n[0]===base?'on':''}">${n[1]}</a>`).join('');
  $('#admbtn').style.display=OWNER?'':'none';posGate();const m=me();if(m&&!m.pl){const pl=S.players.find(x=>(x.nick.toLowerCase()===m.u.toLowerCase()||(BX&&BX.rid&&String(x.rid||'')===BX.rid))&&!S.users.some(o=>o!==m&&o.pl===x.id));if(pl){m.pl=pl.id;m.pend=false;localSave()}}paintProf();
- $('#tick').innerHTML=[...S.matches].filter(x=>x.st!=='NS'&&inSeason(x)).sort((a,b)=>(a.st==='LIVE'?0:1)-(b.st==='LIVE'?0:1)).slice(0,12).map(x=>{const a=T(x.h),b=T(x.a);return`<a class="tm" href="#match-${x.id}"><div>${crest(a,18)}${esc(a.name)}<b>${x.hs}</b></div><div>${crest(b,18)}${esc(b.name)}<b>${x.as}</b></div>${mTag(x)}</a>`}).join('')||'<span class="st">No recent matches.</span>';
+ $('#tick').innerHTML=[...S.matches].filter(x=>x.st!=='NS'&&inSeason(x)).sort((a,b)=>(a.st==='LIVE'?0:1)-(b.st==='LIVE'?0:1)).slice(0,12).map(x=>{const a=T(x.h),b=T(x.a);return`<a class="tk ${x.st==='LIVE'?'live':''}" href="#match-${x.id}" title="${esc(a.name)} vs ${esc(b.name)}"><span class="tk-t">${crest(a,22)}<span>${esc(a.tag||a.name)}</span></span><span class="tk-c"><b>${x.st==='NS'?'vs':x.hs+' – '+x.as}</b>${mTag(x)}</span><span class="tk-t"><span>${esc(b.tag||b.name)}</span>${crest(b,22)}</span></a>`}).join('')||'<span class="st">No recent matches.</span>';
  if(v==='teams')initTeams();if(v==='admin'||v==='matches')mfRefresh();if(v==='clubh2h')ch();if(v==='builder')bld();if(v==='players'){['#pf-q','#pf-t','#pf-p','#pf-s','#pf-c'].forEach(s=>$(s).addEventListener('input',fillPlayers));fillPlayers()}
 }
 const TPASS='3b5e74d7a08256d9989ec1898e2481ab5133dbeba0089d72a6c80922edf39327';let TS={q:'',ss:'',lg:'',c:false},TADM=false,TG=false;
