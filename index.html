@@ -321,7 +321,7 @@ function localSave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function pushDb(){if(!DB||!OWNER)return;clearTimeout(pt);pt=setTimeout(async()=>{try{await DB.doc('league/state').set(JSON.parse(JSON.stringify(pick())))}catch(e){toast('Could not save to the cloud.')}},400)}
 function save(){localSave();pushDb()}
 S=load();S.hist=S.hist||{};S.base=S.base||{};S.sc=S.sc||[];S.rost=S.rost||{};S.news=S.news||[];var TSX=null;S.season=S.season||S.seasons[0];const inSeason=m=>(m.ss||S.seasons[0])===S.season;const CV={X:6,S:5,A:4,B:3,C:2,D:1};const CLSO=['X','S','A','B','C','D'].map(c=>`<option>${c}</option>`).join('');function norm(){const tt=new Set(S.teams.filter(t=>t.lg==='Liga Teste').map(t=>t.id));S.players=S.players.filter(p=>p.bio!=='Perfil de teste.');S.teams=S.teams.filter(t=>!tt.has(t.id));S.matches=S.matches.filter(m=>!tt.has(m.h)&&!tt.has(m.a));S.sc=S.sc.filter(c=>c.name!=='Liga Teste');S.players.forEach(p=>{p.cls=CV[p.cls]?p.cls:'C';p.rating=CV[p.cls]*20})}norm();
-const T=id=>S.teams.find(t=>t.id==id)||{name:'?',tag:'?',c1:'#555',c2:'#333',id:0};
+const T=id=>S.teams.find(t=>t.id==id)||{name:id?'Unknown team':'Free agent',tag:id?'?':'–',c1:'#555',c2:'#333',id:0};
 const P=id=>S.players.find(p=>p.id==id);
 const trp=p=>Array.isArray(p.trophies)?p.trophies.filter(x=>/^(https:\/\/|data:image\/)/.test(x.img||'')):[];
 const tchip=(t,x)=>`<span class="tag" style="display:inline-flex;gap:6px;align-items:center">${crest(t,18)}${esc(t.name)}${x||''}</span>`;
