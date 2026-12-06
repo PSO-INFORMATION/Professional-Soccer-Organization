@@ -678,9 +678,10 @@ function urlArg(v,arg){if(arg==null||/^\d+$/.test(arg))return arg;
 function prettyUrl(v,arg){let h='';if(v==='player'){const p=P(arg),k=p&&slug(p.nick);if(k&&S.players.filter(x=>slug(x.nick)===k).length===1)h='#player-'+k}
  else if(v==='team'){const t=S.teams.find(x=>x.id==arg),k=t&&slug(t.name),sk=slug(tsx());if(k&&sk){const key=k+'-'+sk;if(S.teams.filter(x=>slug(x.name)===k).length===1)h='#team-'+key}}
  if(h&&h!==location.hash)try{history.replaceState(null,'',location.pathname+location.search+h)}catch(e){}}
+var LASTH=null;
 function render(){
- const h=location.hash.slice(1)||'home';const i=h.indexOf('-');const v=i<0?h:h.slice(0,i);let arg=i<0?null:h.slice(i+1);arg=urlArg(v,arg);
- const f=V[v]||V.nf;$('#app').innerHTML=f(arg);prettyUrl(v,arg);window.scrollTo(0,0);
+ const same=LASTH===location.hash,y0=window.scrollY;const h=location.hash.slice(1)||'home';const i=h.indexOf('-');const v=i<0?h:h.slice(0,i);let arg=i<0?null:h.slice(i+1);arg=urlArg(v,arg);
+ const f=V[v]||V.nf;$('#app').innerHTML=f(arg);prettyUrl(v,arg);LASTH=location.hash;window.scrollTo(0,same?y0:0);
  const base=({match:'matches',team:'teams',player:'players',records:'players',ranking:'players',alltime:'players',leaders:'players',topclubs:'teams',bestxi:'teams',builder:'teams',clubh2h:'teams'})[v]||v;
  $('#links').innerHTML=NAV.map(n=>MENU[n[0]]?`<button class="dt ${n[0]===base?'on':''}" data-dd="${n[0]}">${n[1]}</button>`:`<a href="#${n[0]}" class="${n[0]===base?'on':''}">${n[1]}</a>`).join('');
  $('#admbtn').style.display=OWNER?'':'none';posGate();const m=me();if(m&&!m.pl){const pl=S.players.find(x=>(x.nick.toLowerCase()===m.u.toLowerCase()||(BX&&BX.rid&&String(x.rid||'')===BX.rid))&&!S.users.some(o=>o!==m&&o.pl===x.id));if(pl){m.pl=pl.id;m.pend=false;localSave()}}paintProf();
