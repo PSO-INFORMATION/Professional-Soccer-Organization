@@ -781,7 +781,7 @@ addEventListener('hashchange',render);render();
    try{
     const{data,error}=await sb.functions.invoke('bloxlink',{body:{token:PTOK}});
     if(error||!data||data.error)throw (error||new Error(data&&data.error||'bloxlink'));
-    if(data.verified){BX={state:'ok',rid:String(data.rid),name:data.name,hs:data.hs||''};try{localStorage.setItem('pso-blx2-'+user.id,JSON.stringify({rid:BX.rid,name:BX.name,hs:BX.hs,t:Date.now()}))}catch(e){}linkBX();if(data.joined)toast('Welcome! You were added as a player.');else if(data.pending)toast('Signup sent! An admin will approve you soon.')}
+    if(data.verified){BX={state:'ok',rid:String(data.rid),name:data.name,hs:data.hs||''};try{localStorage.setItem('pso-blx2-'+user.id,JSON.stringify({rid:BX.rid,name:BX.name,hs:BX.hs,t:Date.now()}))}catch(e){}linkBX();if(data.joined)toast('Welcome! You were added as a player.');else if(data.pending){const why={no_token:'Sign out and sign in again so the site can confirm you are in the server.',token_invalid:'Sign out and sign in again.',token_other_user:'Sign out and sign in again.',not_in_guild:'You are not in the Discord server yet.'}[data.joinReason]||'';toast('Signup sent for admin approval. '+why)}}
     else{BX={state:'unv'};toast('Your Discord is not verified on Bloxlink. Verify in the league server and sign in again.')}
    }catch(e){console.error('bloxlink',e);BX={state:'err'}}
    render();
