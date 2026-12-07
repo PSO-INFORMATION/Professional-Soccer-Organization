@@ -157,7 +157,7 @@ h1,h2,h3,.logo,.av,.sc,.row-p .sc{font-family:'Inter',system-ui,sans-serif;lette
 .pfph>span{width:55%;aspect-ratio:1;border-radius:50%;background:var(--bl);display:grid;place-items:center;font:700 64px 'Inter',sans-serif;color:#04130f}
 .fcm{display:flex;align-items:center;gap:12px}
 .clr{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;border:3px solid #0ea5e9;color:#0ea5e9;font:700 22px 'Inter',sans-serif;flex:none}
-.clr[data-k=X]{border-color:#f59e0b;color:#f59e0b}.clr[data-k=S]{border-color:#0ea5e9;color:#0ea5e9}.clr[data-k=A]{border-color:#22c55e;color:#22c55e}.clr[data-k=B]{border-color:#eab308;color:#eab308}.clr[data-k=C]{border-color:#f97316;color:#f97316}.clr[data-k=D]{border-color:#64748b;color:#64748b}
+.clr[data-k=X]{border-color:#f59e0b;color:#f59e0b}.clr[data-k=S]{border-color:#00a8fc;color:#00a8fc}.clr[data-k=A]{border-color:#22c55e;color:#22c55e}.clr[data-k=B]{border-color:#eab308;color:#eab308}.clr[data-k=C]{border-color:#f97316;color:#f97316}.clr[data-k=D]{border-color:#64748b;color:#64748b}
 .fcl{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .chip{display:inline-flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:6px 10px}
 .fct{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}
@@ -207,7 +207,7 @@ h1,h2,h3,.logo,.av,.sc,.row-p .sc{font-family:'Inter',system-ui,sans-serif;lette
 .rc-r .st{width:14px}
 @media(min-width:861px){.p-clubs{grid-column:1/3;grid-row:1}.p-players{grid-column:1;grid-row:2}.p-records{grid-column:2;grid-row:2}.p-hub{grid-column:3/5;grid-row:1/3}.p-career{grid-column:1/5;grid-row:3}}
 
-[data-k=D]{--k:#666666}[data-k=C]{--k:#6aa84f}[data-k=B]{--k:#f1c232}[data-k=A]{--k:#4285f4}[data-k=S]{--k:#C900C9}[data-k=X]{--k:#000000}.kb[data-k=B]{color:#0e0e10}.kb[data-k=X]{color:#fff;box-shadow:inset 0 0 0 1px #5b6273}
+[data-k=D]{--k:#666666}[data-k=C]{--k:#6aa84f}[data-k=B]{--k:#f1c232}[data-k=A]{--k:#4285f4}[data-k=S]{--k:#00a8fc}[data-k=X]{--k:#000000}.kb[data-k=B]{color:#0e0e10}.kb[data-k=X]{color:#fff;box-shadow:inset 0 0 0 1px #5b6273}
 .kb{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:8px;background:var(--k,#6b7280);color:#fff;font:700 14px 'Inter',sans-serif;flex:none;letter-spacing:0}
 .kb.sm{min-width:20px;height:20px;font-size:12px;border-radius:6px;margin-left:6px;vertical-align:1px}
 .kb.lg{min-width:46px;height:46px;border-radius:12px;font-size:26px}
@@ -463,7 +463,7 @@ const trp=p=>Array.isArray(p.trophies)?p.trophies.filter(x=>/^(https:\/\/|data:i
 const tchip=(t,x)=>`<span class="tag" style="display:inline-flex;gap:6px;align-items:center">${crest(t,18)}${esc(t.name)}${x||''}</span>`;
 const scT=c=>(c.teams||[]).map(id=>S.teams.find(t=>t.id==id)).filter(Boolean);
 const ownSs=t=>t.ss||S.seasons[0];
-const PT=p=>{if(!p||!p.team)return 0;return seasonTeams(S.season).some(t=>t.id==p.team)?p.team:0};
+const PT=(p,ss)=>{if(!p)return 0;ss=ss||tsx();if(ss===S.season)return p.team&&seasonTeams(ss).some(t=>t.id==p.team)?p.team:0;const t=S.teams.find(x=>x.kind!=='nation'&&roster(x,ss).some(r=>r.p.id==p.id));return t?t.id:0};
 const seasonTeams=ss=>{const inS=new Set(),any=new Set();S.sc.forEach(c=>(c.teams||[]).forEach(i=>{any.add(i);if((c.ss||S.season)===ss)inS.add(i)}));return S.teams.filter(t=>inS.has(t.id)||(!any.has(t.id)&&ownSs(t)===ss))};
 const scOf=ss=>S.sc.filter(c=>(c.ss||S.season)===ss);
 const scss=()=>SCS&&S.seasons.includes(SCS)?SCS:tsx();
@@ -473,7 +473,7 @@ const dupN=n=>S.players.some(p=>p.nick.trim().toLowerCase()===String(n).trim().t
 const signup=async n=>{try{if(DB&&UID){await DB.doc('signups/'+UID).set({nick:n,ts:Date.now()});if(refreshSU)refreshSU();return true}}catch(e){console.error('signup failed',e)}return false};
 const sgAdm=()=>{const l=suPend();return`<div class="card" style="margin-top:14px"><h3>New signups${l.length?` <span class="tag ok">${l.length}</span>`:''}</h3><p class="st">Players verified with Bloxlink who are not in the Discord server yet and are waiting for you to set club, class and position.</p>${l.map(x=>`<div class="f" style="grid-template-columns:1.2fr repeat(3,1fr) auto auto;align-items:center"><b>${/^\d+$/.test(String(x.rid||''))?`<img class="sgh" src="${/^https:\/\//.test(x.hs||'')?esc(x.hs):HS(x.rid)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${esc(x.nick)}</b><select id="sgt-${esc(x.id)}"><option value="">No club</option>${S.teams.filter(t=>t.kind!=='nation').map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select><select id="sgc-${esc(x.id)}">${CLSO}</select><select id="sgp-${esc(x.id)}">${['GK','DEF','MID','ATT'].map(q=>`<option ${q===x.pos?'selected':''}>${q}</option>`).join('')}</select><button class="btn sm" data-act="sgok" data-id="${esc(x.id)}">Approve</button><button class="btn g sm" data-act="sgno" data-id="${esc(x.id)}">Decline</button></div>`).join('')||'<p class="st">No new signups.</p>'}</div>`};
 const tsx=()=>TSX&&S.seasons.includes(TSX)?TSX:S.season;
-const roster=(t,ss)=>{const r=(S.rost[ss]||{})[t.id];if(r)return r.map(x=>({p:P(x.p),c:x.c})).filter(x=>x.p);return ss===S.season?S.players.filter(p=>PT(p)==t.id).map(p=>({p,c:p.cls})):[]};
+const roster=(t,ss)=>{const r=(S.rost[ss]||{})[t.id];if(r)return r.map(x=>({p:P(x.p),c:x.c})).filter(x=>x.p);return ss===S.season&&seasonTeams(ss).some(x=>x.id==t.id)?S.players.filter(p=>p.team==t.id).map(p=>({p,c:p.cls})):[]};
 const setR=(t,ss,fn)=>{const l=roster(t,ss).map(x=>({p:x.p.id,c:x.c}));(S.rost[ss]=S.rost[ss]||{})[t.id]=fn(l)};
 function setC(tid,pid,c){const ss=tsx();setR(T(tid),ss,l=>l.map(x=>x.p==pid?{...x,c}:x));if(ss===S.season){P(pid).cls=c;norm()}save();toast('Class salva.')}
 const ntit=p=>Math.max(+p.titles||0,trp(p).length);
@@ -493,7 +493,7 @@ const SK=['g','a','m','cs','motm','mentions'];
 const DST=[['g','Goals'],['a','Assists'],['m','Matches'],['cs','Clean sheets'],['motm','Man of the match (MOTM)']];
 const snapTot=()=>Object.fromEntries(S.players.map(p=>[p.id,Object.fromEntries(SK.map(k=>[k,p[k]||0]))]));
 const stDelta=(p,ss)=>{const b=((S.base||{})[ss]||{})[p.id]||{},o={};SK.forEach(k=>o[k]=Math.max(0,(p[k]||0)-(b[k]||0)));return o};
-const sr=(p,v)=>{const t=PT(p)?T(PT(p)):null;return{id:p.id,n:p.nick,tn:t?t.name:'No club',tt:t?t.tag:'',c1:t?t.c1:'#555',c2:t?t.c2:'#333',ph:pic(p),cl:p.cls,lg:t&&okI(t.logo)?t.logo:'',v}};
+const sr=(p,v)=>{const _q=PT(p,S.season),t=_q?T(_q):null;return{id:p.id,n:p.nick,tn:t?t.name:'No club',tt:t?t.tag:'',c1:t?t.c1:'#555',c2:t?t.c2:'#333',ph:pic(p),cl:p.cls,lg:t&&okI(t.logo)?t.logo:'',v}};
 const liveTop=(k,ss)=>S.players.map(p=>({p,v:stDelta(p,ss)[k]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,10).map(x=>sr(x.p,x.v));
 const hsList=()=>S.seasons.filter(x=>x===S.season||S.hist[x]);
 const hss=()=>HSS&&hsList().includes(HSS)?HSS:S.season;
@@ -605,7 +605,7 @@ team(id){const t=S.teams.find(x=>x.id==id);if(!t)return V.nf();const ss=tsx(),cu
 players(){return`<h1>Players</h1>${demo}<div class="filters"><input id="pf-q" placeholder="Username" aria-label="Name"><select id="pf-t"><option value="">All clubs</option>${S.teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select><select id="pf-p"><option value="">All positions</option>${['GK','DEF','MID','ATT'].map(p=>`<option>${p}</option>`).join('')}</select><select id="pf-c"><option value="">All classs</option>${CLSO}</select><select id="pf-s"><option value="rating">Best class</option><option value="g">Most goals</option><option value="a">Most assists</option></select></div><div class="card wrap"><table><thead><tr><th>Player</th><th>Club</th><th>Pos</th><th>Class</th><th>Apps</th><th>G</th><th>A</th></tr></thead><tbody id="pl-body"></tbody></table></div>`},
 player(id){const p=P(id);if(!p)return V.nf();const t=T(PT(p));const N=p.nation?T(p.nation):{id:0};
  const w=p.w||0,d=p.d||0,l=p.l||0,mt=p.m||0,tot=w+d+l,wr=tot?Math.round(w/tot*100):0;
- const ms=S.matches.filter(m=>m.st==='FT'&&(m.h==PT(p)||m.a==PT(p)));const li=x=>(x||'').split(';').map(y=>y.trim()).filter(Boolean);
+ const ms=S.matches.filter(m=>m.st==='FT'&&(m.ss||S.seasons[0])===tsx()&&PT(p)&&(m.h==PT(p)||m.a==PT(p)));const li=x=>(x||'').split(';').map(y=>y.trim()).filter(Boolean);
  const rl=/^\d+$/.test(p.rid||'')?`<a class="tag" href="https://www.roblox.com/users/${p.rid}/profile" target="_blank" rel="noopener">Roblox profile ↗</a>`:'';
  const tl=(lb,v,c,col)=>`<div class="ps ${c||''}"><span>${lb}</span><b${col?` style="color:${col}"`:''}>${v}</b></div>`;
  const rw=(lb,v)=>`<div class="sl"><span>${lb}</span><b>${v}</b></div>`;
