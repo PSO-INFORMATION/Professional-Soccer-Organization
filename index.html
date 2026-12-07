@@ -445,7 +445,7 @@ const pick=()=>{const o={};LG.forEach(k=>o[k]=S[k]);return o};
 function localSave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function pushDb(){if(!DB||!OWNER)return;clearTimeout(pt);pt=setTimeout(async()=>{try{await DB.doc('league/state').set(JSON.parse(JSON.stringify(pick())))}catch(e){toast('Could not save to the cloud.')}},400)}
 function save(){localSave();pushDb()}
-S=load();S.hist=S.hist||{};S.base=S.base||{};S.sc=S.sc||[];S.rost=S.rost||{};S.news=S.news||[];S.topclubs=S.topclubs||[];var TSX=null;S.season=S.season||S.seasons[0];const inSeason=m=>(m.ss||S.seasons[0])===S.season;const CV={X:6,S:5,A:4,B:3,C:2,D:1};const CLSO=['X','S','A','B','C','D'].map(c=>`<option>${c}</option>`).join('');function norm(){const tt=new Set(S.teams.filter(t=>t.lg==='Liga Teste').map(t=>t.id));S.players=S.players.filter(p=>p.bio!=='Perfil de teste.');S.teams=S.teams.filter(t=>!tt.has(t.id));S.matches=S.matches.filter(m=>!tt.has(m.h)&&!tt.has(m.a));S.sc=S.sc.filter(c=>c.name!=='Liga Teste');S.players.forEach(p=>{p.cls=CV[p.cls]?p.cls:'C';p.rating=CV[p.cls]*20;if(!p.since&&S.season){p.since=S.season;SINCE_CH=true}});if(SINCE_CH){SINCE_CH=false;if(OWNER)setTimeout(save,0)}}var SINCE_CH=false;norm();
+S=load();S.hist=S.hist||{};S.base=S.base||{};S.sc=S.sc||[];S.rost=S.rost||{};S.news=S.news||[];S.topclubs=S.topclubs||[];var TSX=null;S.season=S.season||S.seasons[0];const inSeason=m=>(m.ss||S.seasons[0])===S.season;const CV={X:6,S:5,A:4,B:3,C:2,D:1};const CLSO=['X','S','A','B','C','D'].map(c=>`<option>${c}</option>`).join('');function norm(){const tt=new Set(S.teams.filter(t=>t.lg==='Liga Teste').map(t=>t.id));S.players=S.players.filter(p=>p.bio!=='Perfil de teste.');S.teams=S.teams.filter(t=>!tt.has(t.id));S.matches=S.matches.filter(m=>!tt.has(m.h)&&!tt.has(m.a));S.sc=S.sc.filter(c=>c.name!=='Liga Teste');S.players.forEach(p=>{p.cls=CV[p.cls]?p.cls:'D';p.rating=CV[p.cls]*20;if(!p.since&&S.season){p.since=S.season;SINCE_CH=true}});if(SINCE_CH){SINCE_CH=false;if(OWNER)setTimeout(save,0)}}var SINCE_CH=false;norm();
 const T=id=>S.teams.find(t=>t.id==id)||{name:id?'Unknown team':'Free agent',tag:id?'?':'–',c1:'#555',c2:'#333',id:0};
 const P=id=>S.players.find(p=>p.id==id);
 const spOf=p=>{const L=S.seasons,a=L.indexOf(p.since),b=L.indexOf(S.season);return a<0||b<0?(+p.sp||0):Math.max(1,b-a+1)};
@@ -495,7 +495,7 @@ const liveTop=(k,ss)=>S.players.map(p=>({p,v:stDelta(p,ss)[k]})).filter(x=>x.v>0
 const hsList=()=>S.seasons.filter(x=>x===S.season||S.hist[x]);
 const hss=()=>HSS&&hsList().includes(HSS)?HSS:S.season;
 const hsSel=()=>`<label class="st">Season<select onchange="HSS=this.value;render()">${hsList().map(x=>`<option value="${esc(x)}" ${x===hss()?'selected':''}>${esc(x)}${x===S.season?' (in progress)':' (finished)'}</option>`).join('')}</select></label>`;
-const hav=r=>{const u=r.ph&&/^(https:\/\/|data:image\/)/.test(r.ph)?r.ph:(P(r.id)?pic(P(r.id)):'');return u?`<img class="av" src="${esc(u)}" alt="" data-l="${esc((r.n||'?')[0])}" referrerpolicy="no-referrer" onerror="avf(this)">`:`<span class="av">${esc((r.n||'?')[0])}</span>`};
+const hav=r=>{const u=r.ph&&/^(https:\/\/|data:image\/)/.test(r.ph)?r.ph:(P(r.id)?pic(P(r.id)):'');return u?`<img class="av" src="${esc(u)}" alt="" data-l="${esc((r.n||'?')[0])}"${P(r.id)?fbA(P(r.id)):''} referrerpolicy="no-referrer" onerror="avf(this)">`:`<span class="av">${esc((r.n||'?')[0])}</span>`};
 const rcr=r=>{if(!r.tn||r.tn==='No club')return'';const t=S.teams.find(x=>x.name===r.tn)||{};return crest({name:r.tn,tag:r.tt||'',c1:r.c1||'#555',c2:r.c2||'#333',logo:r.lg||t.logo||''},16)};
 const hrow=(r,i)=>{const inner=`${hav(r)}<div><b>${i+1}. ${esc(r.n)}</b><div class="st" style="display:flex;gap:6px;align-items:center">${rcr(r)}${esc(r.tn)}</div></div><span class="sc">${/^[XSABCD]$/.test(String(r.v))?`<span class="kb" data-k="${esc(r.v)}">${esc(r.v)}</span>`:esc(r.v)}</span>`;return P(r.id)?`<a class="row-p" href="#player-${r.id}">${inner}</a>`:`<div class="row-p">${inner}</div>`};
 const nextSeason=()=>{const i=S.seasons.indexOf(S.season),n=S.seasons.find((x,j)=>j>i&&!S.hist[x]);if(n)return n;const m=String(S.season).match(/^(.*?)(\d+)\s*$/);let b=m?m[1]:S.season+' ',k=m?+m[2]+1:2,c=b+k;while(S.seasons.includes(c)||S.hist[c]){k++;c=b+k}return c};
@@ -528,9 +528,10 @@ const mTag=m=>m.st==='LIVE'?'<span class="st live">● LIVE</span>':m.st==='FT'?
 const mrow=m=>{const h=T(m.h),a=T(m.a);return`<a class="mrow" href="#match-${m.id}"><div class="r">${esc(h.name)} ${crest(h)}</div><div class="sco"><b>${m.st==='NS'?'vs':m.hs+' – '+m.as}</b>${mTag(m)}</div><div>${crest(a)} ${esc(a.name)}</div></a>`};
 const HS=id=>`https://www.roblox.com/headshot-thumbnail/image?userId=${id}&width=420&height=420&format=png`;
 const hasRid=p=>/^\d+$/.test(String(p.rid||''));
+const fbA=p=>hasRid(p)&&pic(p)!==HS(p.rid)?` data-f="${esc(HS(p.rid))}"`:'';
 const pic=p=>p.photo&&/^(https:\/\/|data:image\/)/.test(p.photo)?p.photo:(/^https:\/\//.test(p.hs||'')?p.hs:hasRid(p)?HS(p.rid):'');
-function avf(i){const e=document.createElement('span');e.className=i.dataset.c||'av';e.style.cssText=i.style.cssText;e.textContent=i.dataset.l||'?';i.replaceWith(e)}
-const av=(p,s)=>pic(p)?`<img class="av" src="${esc(pic(p))}" alt="" data-l="${esc(p.nick[0])}" referrerpolicy="no-referrer" onerror="avf(this)" ${s?`style="width:${s}px;height:${s}px"`:''}>`:`<span class="av" ${s?`style="width:${s}px;height:${s}px;font-size:13px"`:''}>${esc(p.nick[0])}</span>`;
+function avf(i){if(i.dataset.f&&!i.dataset.t&&i.src!==i.dataset.f){i.dataset.t='1';i.src=i.dataset.f;return}const e=document.createElement('span');e.className=i.dataset.c||'av';e.style.cssText=i.style.cssText;e.textContent=i.dataset.l||'?';i.replaceWith(e)}
+const av=(p,s)=>pic(p)?`<img class="av" src="${esc(pic(p))}" alt="" data-l="${esc(p.nick[0])}"${fbA(p)} referrerpolicy="no-referrer" onerror="avf(this)" ${s?`style="width:${s}px;height:${s}px"`:''}>`:`<span class="av" ${s?`style="width:${s}px;height:${s}px;font-size:13px"`:''}>${esc(p.nick[0])}</span>`;
 const prow=(p,i)=>{const t=T(p.team);return`<a class="row-p" href="#player-${p.id}">${av(p)}<div><b>${i!=null?(i+1)+'. ':''}${esc(p.nick)}</b><div class="st" style="display:flex;gap:6px;align-items:center">${t.id?crest(t,14):''}${esc(t.name)} · ${p.pos}</div></div>${p.show!==undefined?`<span class="sc">${p.show}</span>`:`<span class="sc"><span class="kb" data-k="${p.cls}">${p.cls}</span></span>`}</a>`};
 const demo='';
 
@@ -610,7 +611,7 @@ player(id){const p=P(id);if(!p)return V.nf();const t=T(p.team);const N=p.nation?
  const hl=(lb,l)=>l.length?`<h3 style="font-size:16px;margin:12px 0 8px">${lb}</h3><div class="trg">${l.map(x=>`<div class="trc">${okI(x.img)?`<img src="${esc(x.img)}" alt="">`:`<span class="av" style="width:64px;height:64px;font-size:24px">${esc((x.name||'?')[0])}</span>`}<b>${esc(x.name)}</b>${x.year?`<span class="st">${esc(x.year)}</span>`:''}</div>`).join('')}</div>`:'';
  const hb=(l)=>l.length?`<div class="hon"><div class="hon-i">${l.map(x=>`<img draggable="false" src="${esc(x.img)}" alt="${esc(x.name)}" title="${esc(x.name)}${x.year?' · '+esc(x.year):''}">`).join('')}</div></div>`:'';
  const awp=aw2(p).length?aw2(p).map(x=>okI(x.img)?`<img src="${esc(x.img)}" alt="" title="${esc(x.name)}${x.year?' · '+esc(x.year):''}">`:`<span class="av" title="${esc(x.name)}">${esc((x.name||'?')[0])}</span>`).join(''):'<b>0</b>';
- const photo=pic(p)?`<img src="${esc(pic(p))}" alt="" data-l="${esc(p.nick[0])}" data-c="pb-i" referrerpolicy="no-referrer" onerror="avf(this)">`:`<span class="pb-i">${esc(p.nick[0])}</span>`;
+ const photo=pic(p)?`<img src="${esc(pic(p))}" alt="" data-l="${esc(p.nick[0])}" data-c="pb-i"${fbA(p)} referrerpolicy="no-referrer" onerror="avf(this)">`:`<span class="pb-i">${esc(p.nick[0])}</span>`;
  return`<div class="st" style="margin-bottom:10px"><a href="#players">Players</a> › ${esc(p.nick)}</div>
  <section class="pb" data-k="${p.cls}"><div class="pb-t"><div class="pb-n"><h1>${esc(p.nick)}</h1><span class="kb lg" data-k="${p.cls}" title="Class">${p.cls}</span><span class="rec"><i style="color:#34d399">${w}</i><u>-</u><i>${d}</i><u>-</u><i style="color:#f87171">${l}</i></span></div>
  <div class="pb-k">${t.id?`<a href="#team-${t.id}" class="chip">${crest(t,22)}<b>${esc(t.name)}</b></a>`:'<span>Free agent</span>'}${N.id?`<a href="#team-${N.id}" class="chip" title="National team">${crest(N,22)}<b>${esc(N.name)}</b></a>`:''}<span>${p.pos}</span><span${wrc(wr,tot)?` style="color:${wrc(wr,tot)};font-weight:600"`:''}>${wr}% win rate</span>${rl}</div>
@@ -655,7 +656,7 @@ locker(){const m=me();if(!UID&&!m)return`<h1>My account</h1><div class="card emp
  const pl=m&&m.pl?P(m.pl):null,nm=(BX&&BX.name)||DNAME||(m&&m.u)||'',img=(BX&&BX.rid)?(BX.hs||HS(BX.rid)):DAV;
  const st=!BX||BX.state==='loading'?'<span class="tag">Checking Bloxlink...</span>':BX.state==='ok'?'<span class="tag ok">Verified with Bloxlink</span>':BX.state==='unv'?'<span class="tag" style="color:var(--rd);border-color:var(--rd)">Not verified</span>':'<span class="tag">Could not check Bloxlink</span>';
  const note=BX&&BX.state==='unv'?'<p class="st">Your Discord is not linked to a Roblox account on Bloxlink. Run the verify command in the league server, then sign out and sign in again.</p>':BX&&BX.state==='ok'?(pl?'':'<p class="st">Your signup was sent. Once an admin approves it, your player profile shows up here.</p>'):'';
- return`<h1>My account</h1><div class="grid g2"><div class="card"><h3>Account</h3><div class="acc">${img?`<img src="${esc(img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><b style="font-size:18px">${esc(nm)}</b><div style="margin-top:6px">${st}${OWNER?' <span class="tag">Administrator</span>':''}</div></div></div>${note}<button class="btn g" data-act="out">Sign out</button></div><div class="card"><h3>My profile</h3><p class="st">Your name and photo come from your Roblox account through Bloxlink and cannot be changed here.</p>${pl?`<a class="btn g" href="#player-${pl.id}">View my player profile</a>`:'<span class="st">Your profile will show up here once an admin approves you.</span>'}${OWNER?' <a class="btn" href="#admin">Open admin panel</a>':''}</div></div>${posCard()}`},
+ return`<h1>My account</h1><div class="grid g2"><div class="card"><h3>Account</h3><div class="acc">${img?`<img src="${esc(img)}" alt=""${BX&&BX.rid&&BX.hs?` data-f="${esc(HS(BX.rid))}"`:''} referrerpolicy="no-referrer" onerror="if(this.dataset.f&&!this.dataset.t){this.dataset.t=1;this.src=this.dataset.f}else this.remove()">`:''}<div><b style="font-size:18px">${esc(nm)}</b><div style="margin-top:6px">${st}${OWNER?' <span class="tag">Administrator</span>':''}</div></div></div>${note}<button class="btn g" data-act="out">Sign out</button></div><div class="card"><h3>My profile</h3><p class="st">Your name and photo come from your Roblox account through Bloxlink and cannot be changed here.</p>${pl?`<a class="btn g" href="#player-${pl.id}">View my player profile</a>`:'<span class="st">Your profile will show up here once an admin approves you.</span>'}${OWNER?' <a class="btn" href="#admin">Open admin panel</a>':''}</div></div>${posCard()}`},
 login(){return`<h1>Sign in</h1><div class="card" style="max-width:480px;margin-top:14px"><h3>Sign in with Discord</h3><p class="st">Use the Discord account you verified with Bloxlink in the league server. Your Roblox name and head will show up automatically, and a signup is sent to the admin.</p><button class="btn" data-act="dlogin">Sign in with Discord</button></div>`},
 loginOld(){return`<h1>Sign in</h1><div class="grid g2"><div class="card"><h3>Login</h3><div class="f"><input id="lu" placeholder="User"><input id="lp" type="password" placeholder="Senha"><button class="btn" data-act="login">Sign in</button></div><p class="st">Accounts de teste: admin / admin123 · player / demo123</p></div><div class="card"><h3>Criar conta</h3><div class="f"><input id="ru" placeholder="User"><input id="rp" type="password" placeholder="Senha"><button class="btn" data-act="reg">Cadastrar</button></div></div></div>`},
 admin(){if(!isAdmin())return`<h1>Admin panel</h1><div class="card" style="max-width:440px;margin-top:14px"><h3>Restricted access</h3><p class="st">Only the league owner can add and edit information. To get in, use the "Sign in with Discord" button at the top with the owner account.</p></div>`;
@@ -695,7 +696,7 @@ function paintProf(){const pr=$('#prof'),d=$('#dsc');if(!pr)return;
  const m=me(),pl=m&&m.pl?P(m.pl):null;
  const nm=(BX&&BX.name)||(pl&&pl.nick)||DNAME||'Account';
  const img=(BX&&BX.rid)?(BX.hs||HS(BX.rid)):(pl&&pic(pl))||DAV||'';
- pr.innerHTML=(img?`<img class="hd" src="${esc(img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:'')+`<span>${esc(nm)}</span>`;
+ pr.innerHTML=(img?`<img class="hd" src="${esc(img)}" alt=""${BX&&BX.rid&&BX.hs?` data-f="${esc(HS(BX.rid))}"`:''} referrerpolicy="no-referrer" onerror="if(this.dataset.f&&!this.dataset.t){this.dataset.t=1;this.src=this.dataset.f}else this.remove()">`:'')+`<span>${esc(nm)}</span>`;
  pr.href=pl?'#player-'+pl.id:'#locker'}
 const slug=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9_]+/g,'-').replace(/^-+|-+$/g,'');
 function urlArg(v,arg){if(arg==null||/^\d+$/.test(arg))return arg;
@@ -883,13 +884,25 @@ addEventListener('hashchange',render);render();
  // "banco" compatível com o resto do código (tabela league: id text, data jsonb)
  const TB='league';
  const rowId=p=>p==='league/state'?'state':'signup:'+p.split('/')[1];
+ let LASTUP=null;
  DB={
   doc(p){const id=rowId(p);return{
-   async set(d){const{error}=await sb.from(TB).upsert({id,data:d,updated_at:new Date().toISOString()});if(error)throw error},
+   async set(d){
+    if(id==='state'){
+     if(!LASTUP){console.warn('state ainda nao carregou, gravacao ignorada');return}
+     const now=new Date().toISOString();
+     if(LASTUP==='NONE'){const{data,error}=await sb.from(TB).upsert({id,data:d,updated_at:now}).select('updated_at');if(error)throw error;LASTUP=data[0].updated_at;return}
+     const{data,error}=await sb.from(TB).update({data:d,updated_at:now}).eq('id','state').eq('updated_at',LASTUP).select('updated_at');
+     if(error)throw error;
+     if(!data.length){toast('O servidor foi atualizado. Recarregando...');setTimeout(()=>location.reload(),1200);return}
+     LASTUP=data[0].updated_at;return;
+    }
+    const{error}=await sb.from(TB).upsert({id,data:d,updated_at:new Date().toISOString()});if(error)throw error},
    async delete(){const{error}=await sb.from(TB).delete().eq('id',id);if(error)throw error},
    onSnapshot(ok,bad){
     const load=async()=>{const{data,error}=await sb.from(TB).select('*').eq('id',id).maybeSingle();
      if(error){bad&&bad(error);return}
+     if(id==='state')LASTUP=data?data.updated_at:'NONE';
      ok({exists:!!data,data:()=>data?data.data:undefined})};
     load();
     sb.channel('doc-'+id).on('postgres_changes',{event:'*',schema:'public',table:TB},load).subscribe();
