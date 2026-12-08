@@ -449,7 +449,7 @@ function load(){try{const v=localStorage.getItem(KEY);if(v)return JSON.parse(v)}
 const LG=['teams','players','matches','comps','seasons','season','vods','ads','sc','rost','news','hist','base','topclubs','topnats','transfers'];let OWNER=false,DB=null,pt=null,ASSETS=null,UID=null,SU=[],refreshSU=null,BX=null,DNAME='',DAV='',SBOUT=null,SBIN=null;
 const pick=()=>{const o={};LG.forEach(k=>o[k]=S[k]);return o};
 function localSave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function pushDb(){if(!DB||!OWNER)return;clearTimeout(pt);pt=setTimeout(async()=>{try{await DB.doc('league/state').set(JSON.parse(JSON.stringify(pick())))}catch(e){toast('Could not save to the cloud.')}},400)}
+function pushDb(){if(!DB||!OWNER)return;clearTimeout(pt);pt=setTimeout(async()=>{try{await DB.doc('league/state').set(JSON.parse(JSON.stringify(pick())))}catch(e){console.error('cloud save',e);toast('Could not save to the cloud: '+((e&&(e.message||e.code||e.details))||'unknown error')+' | size '+Math.round(JSON.stringify(pick()).length/1024)+' KB')}},400)}
 function save(){localSave();pushDb()}
 S=load();S.hist=S.hist||{};S.base=S.base||{};S.sc=S.sc||[];S.rost=S.rost||{};S.news=S.news||[];S.topclubs=S.topclubs||[];S.topnats=S.topnats||[];S.transfers=S.transfers||[];var TSX=null;S.season=S.season||S.seasons[0];const inSeason=m=>(m.ss||S.seasons[0])===S.season;const CV={X:6,S:5,A:4,B:3,C:2,D:1};const CLSO=['X','S','A','B','C','D'].map(c=>`<option>${c}</option>`).join('');function norm(){const tt=new Set(S.teams.filter(t=>t.lg==='Liga Teste').map(t=>t.id));S.players=S.players.filter(p=>p.bio!=='Perfil de teste.');S.teams=S.teams.filter(t=>!tt.has(t.id));S.matches=S.matches.filter(m=>!tt.has(m.h)&&!tt.has(m.a));S.sc=S.sc.filter(c=>c.name!=='Liga Teste');S.players.forEach(p=>{{const _n=S.teams.find(t=>t.id==p.team&&t.kind==='nation');if(_n){p.nation=p.nation||_n.id;p.team=0}}p.cls=CV[p.cls]?p.cls:'D';p.rating=CV[p.cls]*20;if(!p.since&&S.season){p.since=S.season;SINCE_CH=true}});if(SINCE_CH){SINCE_CH=false;if(OWNER)setTimeout(save,0)}}var SINCE_CH=false;norm();
 const T=id=>S.teams.find(t=>t.id==id)||{name:id?'Unknown team':'Free agent',tag:id?'?':'–',c1:'#555',c2:'#333',id:0};
@@ -909,7 +909,7 @@ addEventListener('hashchange',render);render();
   doc(p){const id=rowId(p);return{
    async set(d){
     if(id==='state'){
-     if(!LASTUP){console.warn('state ainda nao carregou, gravacao ignorada');return}
+     if(!LASTUP){console.warn('state ainda nao carregou, gravacao ignorada');toast('Save ignored: cloud state not loaded yet. Reload the page.');return}
      const now=new Date().toISOString();
      if(LASTUP==='NONE'){const{data,error}=await sb.from(TB).upsert({id,data:d,updated_at:now}).select('updated_at');if(error)throw error;LASTUP=data[0].updated_at;return}
      const{data,error}=await sb.from(TB).update({data:d,updated_at:now}).eq('id','state').eq('updated_at',LASTUP).select('updated_at');
